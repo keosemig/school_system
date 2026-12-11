@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Management System</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main id="login" hidden>
+  <form id="loginForm" class="login-card">
+    <h1>School Management</h1>
+    <p>Sign in to manage students, teachers, classes, attendance and grades.</p>
+    <label>Username <input name="username" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <p id="loginErr" class="err" role="alert"></p>
+    <button class="btn primary">Sign in</button>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <aside>
+    <div class="brand">School<br>Management</div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <button class="link" id="pwBtn">Change password</button>
+      <button class="link" id="logoutBtn">Sign out</button>
+    </div>
+  </aside>
+  <section class="content">
+    <header>
+      <h2 id="title"></h2>
+      <div class="tools">
+        <input id="search" type="search" placeholder="Search" aria-label="Search">
+        <button class="btn primary" id="addBtn">Add</button>
+      </div>
+    </header>
+    <div id="view"></div>
+  </section>
+</div>
+
+<dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
+<div id="toast" role="status"></div>
+<script src="assets/app.js"></script>
+</body>
+</html>
