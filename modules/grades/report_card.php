@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../../includes/auth_check.php';
 $pdo = db();
-$terms = ['Term 1', 'Term 2', 'Term 3'];
+$terms = ACADEMIC_TERMS;
 $studentId = (int) ($_GET['student_id'] ?? 0);
 $term = $_GET['term'] ?? 'Term 1';
 if (!in_array($term, $terms, true)) $term = 'Term 1';
@@ -41,7 +41,7 @@ require __DIR__ . '/../../includes/header.php';
     <div class="text-muted">Student Report Card — <?= e($term) ?></div>
   </div>
   <div class="row mb-3">
-    <div class="col-sm-6"><strong>Name:</strong> <?= e($student['first_name'] . ' ' . $student['last_name']) ?><br><strong>Student code:</strong> <?= e($student['student_code']) ?></div>
+    <div class="col-sm-6"><strong>Name:</strong> <?= e($student['first_name'] . ' ' . $student['last_name']) ?><br><strong>Student code:</strong> <?= e($student['student_code']) ?><br><strong>Gender:</strong> <?= e($student['gender']) ?></div>
     <div class="col-sm-6"><strong>Class:</strong> <?= e($student['class_name'] . ' - ' . $student['section']) ?><br><strong>Date of birth:</strong> <?= e($student['dob']) ?></div>
   </div>
   <table class="table table-bordered align-middle">
@@ -53,10 +53,10 @@ require __DIR__ . '/../../includes/header.php';
     </tbody>
     <?php if ($avg !== null): [$ol, $op] = grade_for($avg); ?>
     <tfoot class="table-light"><tr class="fw-bold"><td>Overall average</td><td class="text-end"><?= number_format($avg, 2) ?></td><td class="text-center"><?= e($ol) ?></td>
-      <td class="text-center"><span class="badge <?= $op ? 'bg-success' : 'bg-danger' ?>"><?= $op ? 'Pass' : 'Fail' ?></span></td></tr></tfoot>
+      <td class="text-center"><span class="badge <?= $op ? 'bg-success' : 'bg-danger' ?>"><?= $op ? 'Good Standing (Promoted)' : 'Academic Warning' ?></span></td></tr></tfoot>
     <?php endif; ?>
   </table>
-  <div class="small text-muted">Grading scale: A+ ≥90 · A ≥80 · B ≥70 · C ≥60 · D ≥50 · F &lt;50 (pass mark 50%). Generated <?= date('j M Y') ?>.</div>
+  <div class="small text-muted">Grading scale: A (90–100) · B (80–89.9) · C (70–79.9) · D (60–69.9) · F (&lt;60) · Pass mark: 60%. Generated <?= date('j M Y') ?>.</div>
   <div class="row mt-5 pt-3 text-center small"><div class="col-6 border-top mx-auto" style="max-width:220px">Class Teacher</div><div class="col-6 border-top mx-auto" style="max-width:220px">Principal</div></div>
 </div></div>
 <?php endif; ?>

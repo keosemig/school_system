@@ -27,4 +27,4 @@ Change these passwords before any real use.
 - Roles: admin sees everything; teachers can mark attendance, enter grades and view reports
 
 ## Notes / small additions to the outline's schema
-`classes.capacity`, `classes.subjects`, and `students.status` (for soft-delete) were added because the outline's flow requires them. Grade scale: A+ ≥90, A ≥80, B ≥70, C ≥60, D ≥50, F <50 (edit `grade_for()` in `includes/functions.php`).
+`classes.subjects` and `students.status` (for soft-delete) were added alongside the outline's schema (`classes.capacity`, `students.gender`, `students.created_at`). Academic terms: `Term 1`, `Term 2`, `Final Term`. Grade scale: `A` (90–100), `B` (80–89.9), `C` (70–79.9), `D` (60–69.9), `F` (<60), pass mark 60% (edit `grade_for()` in `includes/functions.php`).

@@ -1,17 +1,24 @@
 <?php
 /**
  * Database configuration + PDO singleton.
- * Update these four constants for production (cPanel).
+ * For production (cPanel / InfinityFree), either create config/db.local.php
+ * (git-ignored) defining these constants, or update the defaults below.
  */
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'school_sms_db');
-define('DB_USER', 'root');
-define('DB_PASS', '');
+if (is_file(__DIR__ . '/db.local.php')) {
+    require_once __DIR__ . '/db.local.php';
+}
+if (!defined('DB_HOST')) define('DB_HOST', 'localhost');
+if (!defined('DB_NAME')) define('DB_NAME', 'school_sms_db');
+if (!defined('DB_USER')) define('DB_USER', 'root');
+if (!defined('DB_PASS')) define('DB_PASS', '');
 
-// Auto-detect the URL path of the project folder (works at web root or in a sub-folder).
-$__docRoot = str_replace('\\', '/', (string) realpath($_SERVER['DOCUMENT_ROOT'] ?? ''));
-$__proj    = str_replace('\\', '/', (string) realpath(__DIR__ . '/..'));
-define('BASE_URL', rtrim(str_replace($__docRoot, '', $__proj), '/'));
+// Auto-detect the URL path of the project folder (works at web root, sub-folder, Windows, or php -S).
+$__docRoot = rtrim(str_replace('\\', '/', (string) realpath($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
+$__proj    = rtrim(str_replace('\\', '/', (string) realpath(__DIR__ . '/..')), '/');
+$__base    = ($__docRoot !== '' && stripos($__proj, $__docRoot) === 0)
+    ? substr($__proj, strlen($__docRoot))
+    : '';
+define('BASE_URL', rtrim($__base, '/'));
 
 function db(): PDO
 {

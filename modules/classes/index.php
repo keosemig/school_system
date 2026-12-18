@@ -19,20 +19,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name     = post('class_name');
     $section  = post('section');
     $room     = post('room_number');
-    $capacity = (int) post('capacity', '40');
+    $capacity = (int) post('capacity', '30');
     $subjects = preg_replace('/\s*,\s*/', ', ', post('subjects'));
     if ($name === '' || $section === '' || $capacity < 1) {
         flash('danger', 'Class name, section and a valid capacity are required.');
         redirect($id ? "index.php?edit=$id" : 'index.php');
     }
-    if ($id) {
-        $pdo->prepare('UPDATE classes SET class_name=?, section=?, room_number=?, capacity=?, subjects=? WHERE id=?')
-            ->execute([$name, $section, $room, $capacity, $subjects, $id]);
-        flash('success', 'Class updated.');
-    } else {
-        $pdo->prepare('INSERT INTO classes (class_name, section, room_number, capacity, subjects) VALUES (?,?,?,?,?)')
-            ->execute([$name, $section, $room, $capacity, $subjects]);
-        flash('success', 'Class created.');
+    try {
+        if ($id) {
+            $pdo->prepare('UPDATE classes SET class_name=?, section=?, room_number=?, capacity=?, subjects=? WHERE id=?')
+                ->execute([$name, $section, $room, $capacity, $subjects, $id]);
+            flash('success', 'Class updated.');
+        } else {
+            $pdo->prepare('INSERT INTO classes (class_name, section, room_number, capacity, subjects) VALUES (?,?,?,?,?)')
+                ->execute([$name, $section, $room, $capacity, $subjects]);
+            flash('success', 'Class created.');
+        }
+    } catch (PDOException $e) {
+        flash('danger', 'A class with that name and section already exists.');
+        redirect($id ? "index.php?edit=$id" : 'index.php');
     }
     redirect('index.php');
 }
@@ -58,11 +63,11 @@ require __DIR__ . '/../../includes/header.php';
         <div class="mb-3"><label class="form-label">Class / Grade name</label>
           <input class="form-control" name="class_name" placeholder="Grade 10" value="<?= e($editing['class_name'] ?? '') ?>" maxlength="50" required></div>
         <div class="row"><div class="col-6 mb-3"><label class="form-label">Section</label>
-          <input class="form-control" name="section" placeholder="A" value="<?= e($editing['section'] ?? '') ?>" maxlength="10" required></div>
+          <input class="form-control" name="section" placeholder="A" value="<?= e($editing['section'] ?? '') ?>" maxlength="20" required></div>
         <div class="col-6 mb-3"><label class="form-label">Room</label>
           <input class="form-control" name="room_number" value="<?= e($editing['room_number'] ?? '') ?>" maxlength="20"></div></div>
         <div class="mb-3"><label class="form-label">Capacity</label>
-          <input type="number" min="1" max="200" class="form-control" name="capacity" value="<?= e($editing['capacity'] ?? 40) ?>" required></div>
+          <input type="number" min="1" max="200" class="form-control" name="capacity" value="<?= e($editing['capacity'] ?? 30) ?>" required></div>
         <div class="mb-3"><label class="form-label">Subjects <small class="text-muted">(comma separated)</small></label>
           <textarea class="form-control" name="subjects" rows="2" placeholder="Mathematics, English, Science"><?= e($editing['subjects'] ?? '') ?></textarea></div>
         <button class="btn btn-primary"><?= $editing ? 'Update' : 'Create' ?></button>
@@ -77,7 +82,7 @@ require __DIR__ . '/../../includes/header.php';
       <?php foreach ($rows as $r): ?>
         <tr>
           <td class="fw-semibold"><?= e($r['class_name']) ?></td><td><?= e($r['section']) ?></td><td><?= e($r['room_number']) ?></td>
-          <td><span class="badge <?= $r['enrolled'] >= $r['capacity'] ? 'bg-danger' : 'bg-secondary' ?>"><?= (int) $r['enrolled'] ?> / <?= (int) $r['capacity'] ?></span></td>
+          <td><span class="badge <?= $r['enrolled'] >= $r['capacity'] ? 'bg-danger' : 'bg-success' ?>"><?= (int) $r['enrolled'] ?> / <?= (int) $r['capacity'] ?></span></td>
           <td class="small"><?= e($r['subjects']) ?></td>
           <td class="text-end text-nowrap">
             <a class="btn btn-sm btn-outline-primary" href="?edit=<?= (int) $r['id'] ?>"><i class="bi bi-pencil"></i></a>

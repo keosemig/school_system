@@ -6,7 +6,7 @@ $classes = $pdo->query('SELECT id, class_name, section FROM classes ORDER BY cla
 $classId = (int) ($_REQUEST['class_id'] ?? 0);
 $date    = $_REQUEST['date'] ?? date('Y-m-d');
 $dObj    = DateTime::createFromFormat('Y-m-d', $date);
-if (!$dObj || $dObj->format('Y-m-d') !== $date) $date = date('Y-m-d');
+if (!$dObj || $dObj->format('Y-m-d') !== $date || $date > date('Y-m-d')) $date = date('Y-m-d');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $classId) {
     csrf_verify();
@@ -33,7 +33,7 @@ $roster = []; $existing = [];
 if ($classId) {
     $r = $pdo->prepare("SELECT id, student_code, first_name, last_name FROM students WHERE class_id = ? AND status='active' ORDER BY first_name, last_name");
     $r->execute([$classId]); $roster = $r->fetchAll();
-    $e = $pdo->prepare('SELECT student_id, status FROM attendance WHERE class_id = ? AND date = ?');
+    $e = $pdo->prepare('SELECT a.student_id, a.status FROM attendance a JOIN students s ON s.id = a.student_id WHERE s.class_id = ? AND a.date = ?');
     $e->execute([$classId, $date]);
     foreach ($e->fetchAll() as $row) $existing[$row['student_id']] = $row['status'];
 }
@@ -50,13 +50,26 @@ require __DIR__ . '/../../includes/header.php';
   <div class="col-md-2"><button class="btn btn-primary w-100">Load roster</button></div>
 </form>
 
-<?php if ($classId && $roster): ?>
-<form method="post">
+<?php if ($classId && $roster):
+  $counts = ['Present' => 0, 'Late' => 0, 'Absent' => 0];
+  foreach ($roster as $s) {
+      $st = $existing[$s['id']] ?? 'Present';
+      if (isset($counts[$st])) $counts[$st]++;
+  }
+?>
+<form method="post" data-attendance-form>
   <?= csrf_field() ?><input type="hidden" name="class_id" value="<?= $classId ?>"><input type="hidden" name="date" value="<?= e($date) ?>">
   <div class="card">
     <div class="card-header bg-white d-flex flex-wrap gap-2 justify-content-between align-items-center">
-      <span class="fw-semibold"><?= count($roster) ?> students — <?= e(date('l, j F Y', strtotime($date))) ?></span>
-      <span><button type="button" class="btn btn-sm btn-outline-success" data-mark-all="Present">All Present</button>
+      <div>
+        <span class="fw-semibold"><?= count($roster) ?> students — <?= e(date('l, j F Y', strtotime($date))) ?></span>
+        <div class="d-inline-flex gap-1 ms-2 align-middle">
+          <span class="badge bg-success">Present: <span data-att-count="Present"><?= $counts['Present'] ?></span></span>
+          <span class="badge bg-warning text-dark">Late: <span data-att-count="Late"><?= $counts['Late'] ?></span></span>
+          <span class="badge bg-danger">Absent: <span data-att-count="Absent"><?= $counts['Absent'] ?></span></span>
+        </div>
+      </div>
+      <span><button type="button" class="btn btn-sm btn-outline-success" data-mark-all="Present">Mark All Present</button>
             <button type="button" class="btn btn-sm btn-outline-danger" data-mark-all="Absent">All Absent</button></span>
     </div>
     <div class="table-responsive"><table class="table align-middle mb-0">

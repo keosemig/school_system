@@ -10,7 +10,7 @@ $from = $month . '-01'; $to = date('Y-m-t', strtotime($from));
 $perStudent = []; $perDay = [];
 if ($classId) {
     $q = $pdo->prepare("SELECT s.student_code, s.first_name, s.last_name,
-            SUM(a.status='Present') AS p, SUM(a.status='Late') AS l, SUM(a.status='Absent') AS ab, COUNT(a.id) AS total
+            COALESCE(SUM(a.status='Present'), 0) AS p, COALESCE(SUM(a.status='Late'), 0) AS l, COALESCE(SUM(a.status='Absent'), 0) AS ab, COUNT(a.id) AS total
         FROM students s LEFT JOIN attendance a ON a.student_id = s.id AND a.date BETWEEN ? AND ?
         WHERE s.class_id = ? AND s.status = 'active' GROUP BY s.id ORDER BY s.first_name, s.last_name");
     $q->execute([$from, $to, $classId]); $perStudent = $q->fetchAll();

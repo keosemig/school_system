@@ -1,0 +1,13 @@
+# Local/production DB credentials override (never commit real passwords)
+config/db.local.php
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Archives & logs
+*.zip
+*.log

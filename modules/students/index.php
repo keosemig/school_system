@@ -30,12 +30,13 @@ require __DIR__ . '/../../includes/header.php';
   <div class="col-md-2"><button class="btn btn-outline-primary w-100"><i class="bi bi-search"></i> Filter</button></div>
 </form>
 <div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
-  <thead class="table-light"><tr><th>Code</th><th>Name</th><th>Class</th><th>DOB</th><th>Status</th><th></th></tr></thead>
+  <thead class="table-light"><tr><th>Code</th><th>Name</th><th>Gender</th><th>Class</th><th>DOB</th><th>Status</th><th></th></tr></thead>
   <tbody>
   <?php foreach ($rows as $s): ?>
     <tr>
       <td><code><?= e($s['student_code']) ?></code></td>
       <td class="fw-semibold"><?= e($s['first_name'] . ' ' . $s['last_name']) ?></td>
+      <td><?= e($s['gender']) ?></td>
       <td><?= e($s['class_name'] . ' - ' . $s['section']) ?></td>
       <td><?= e($s['dob']) ?></td>
       <td><span class="badge <?= $s['status'] === 'active' ? 'bg-success' : 'bg-secondary' ?>"><?= e($s['status']) ?></span></td>
@@ -49,7 +50,7 @@ require __DIR__ . '/../../includes/header.php';
             <i class="bi <?= $s['status'] === 'active' ? 'bi-person-x' : 'bi-person-check' ?>"></i></button></form>
       </td>
     </tr>
-  <?php endforeach; if (!$rows): ?><tr><td colspan="6" class="text-center text-muted py-4">No students match your filters.</td></tr><?php endif; ?>
+  <?php endforeach; if (!$rows): ?><tr><td colspan="7" class="text-center text-muted py-4">No students match your filters.</td></tr><?php endif; ?>
   </tbody></table></div></div>
 <div class="text-muted small mt-2"><?= count($rows) ?> record(s)</div>
 <?php require __DIR__ . '/../../includes/footer.php'; ?>

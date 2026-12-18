@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../includes/auth_check.php';
 $pdo = db();
 $classes = $pdo->query('SELECT id, class_name, section, subjects FROM classes ORDER BY class_name, section')->fetchAll();
-$terms = ['Term 1', 'Term 2', 'Term 3'];
+$terms = ACADEMIC_TERMS;
 
 $classId = (int) ($_REQUEST['class_id'] ?? 0);
 $term    = $_REQUEST['term'] ?? 'Term 1';
@@ -10,7 +10,7 @@ if (!in_array($term, $terms, true)) $term = 'Term 1';
 $subject = trim((string) ($_REQUEST['subject'] ?? ''));
 
 $subjectOptions = [];
-foreach ($classes as $c) if ($c['id'] == $classId && $c['subjects'] !== '') $subjectOptions = array_map('trim', explode(',', $c['subjects']));
+foreach ($classes as $c) if ($c['id'] == $classId && $c['subjects'] !== '') $subjectOptions = array_values(array_filter(array_map('trim', explode(',', $c['subjects'])), fn($v) => $v !== ''));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $classId && $subject !== '') {
     csrf_verify();
@@ -61,13 +61,13 @@ require __DIR__ . '/../../includes/header.php';
 <form method="post">
   <?= csrf_field() ?><input type="hidden" name="class_id" value="<?= $classId ?>"><input type="hidden" name="term" value="<?= e($term) ?>"><input type="hidden" name="subject" value="<?= e($subject) ?>">
   <div class="card">
-    <div class="card-header bg-white fw-semibold"><?= e($subject) ?> — <?= e($term) ?> <span class="text-muted fw-normal small">(score out of 100; pass mark 50)</span></div>
+    <div class="card-header bg-white fw-semibold"><?= e($subject) ?> — <?= e($term) ?> <span class="text-muted fw-normal small">(score out of 100; pass mark 60)</span></div>
     <div class="table-responsive"><table class="table align-middle mb-0">
       <thead class="table-light"><tr><th>Code</th><th>Student</th><th style="width:180px">Score</th><th>Grade</th></tr></thead><tbody>
       <?php foreach ($roster as $s): $sc = $scores[$s['id']] ?? null; ?>
         <tr><td><code><?= e($s['student_code']) ?></code></td><td class="fw-semibold"><?= e($s['first_name'] . ' ' . $s['last_name']) ?></td>
           <td><input type="number" class="form-control score-input" name="score[<?= (int) $s['id'] ?>]" min="0" max="100" step="0.01" value="<?= $sc !== null ? e($sc) : '' ?>"></td>
-          <td><?php if ($sc !== null): [$l, $p] = grade_for((float) $sc); ?><span class="badge <?= $p ? 'bg-success' : 'bg-danger' ?>"><?= e($l) ?></span><?php endif; ?></td></tr>
+          <td data-grade-cell><?php if ($sc !== null): [$l, $p] = grade_for((float) $sc); ?><span class="badge <?= $p ? 'bg-success' : 'bg-danger' ?>"><?= e($l) ?></span><?php endif; ?></td></tr>
       <?php endforeach; ?></tbody></table></div>
     <div class="card-footer bg-white"><button class="btn btn-primary"><i class="bi bi-save"></i> Save scores</button></div>
   </div>

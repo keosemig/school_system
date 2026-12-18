@@ -25,14 +25,15 @@ function require_admin(): void {
     }
 }
 
-/** Grading scale: returns [letter, passed?] for a percentage. */
+const ACADEMIC_TERMS = ['Term 1', 'Term 2', 'Final Term'];
+
+/** Grading scale: returns [letter, passed?, remark] for a percentage (pass mark 60%). */
 function grade_for(float $pct): array {
-    if ($pct >= 90) return ['A+', true];
-    if ($pct >= 80) return ['A', true];
-    if ($pct >= 70) return ['B', true];
-    if ($pct >= 60) return ['C', true];
-    if ($pct >= 50) return ['D', true];
-    return ['F', false];
+    if ($pct >= 90) return ['A', true, 'Excellent'];
+    if ($pct >= 80) return ['B', true, 'Good'];
+    if ($pct >= 70) return ['C', true, 'Satisfactory'];
+    if ($pct >= 60) return ['D', true, 'Needs Support'];
+    return ['F', false, 'Academic Warning'];
 }
 
 function post(string $k, string $default = ''): string { return trim((string) ($_POST[$k] ?? $default)); }

@@ -57,10 +57,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
         <button class="btn btn-primary w-100" type="submit">Sign In</button>
       </form>
+      <div class="text-center text-muted small mt-3 pt-3 border-top">
+        Demo accounts: <code>admin</code> / <code>admin123</code> · <code>teacher1</code> / <code>admin123</code>
+      </div>
     </div>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="<?= BASE_URL ?>/assets/js/main.js"></script>
+<script src="<?= BASE_URL ?>/assets/js/app.js"></script>
 </body>
 </html>

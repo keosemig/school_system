@@ -21,7 +21,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $errors = [];
     if ($first === '' || $last === '') $errors[] = 'First and last name are required.';
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'A valid email address is required.';
-    if ($phone !== '' && !preg_match('/^[0-9+\-\s()]{6,20}$/', $phone)) $errors[] = 'Phone number format is invalid.';
+    if ($phone !== '' && !preg_match('/^[0-9+\-\s()]{6,25}$/', $phone)) $errors[] = 'Phone number format is invalid.';
+    if ($spec === '') $errors[] = 'Subject specialty is required.';
     if ($password !== '' && strlen($password) < 6) $errors[] = 'Password must be at least 6 characters.';
 
     if (!$errors) {
@@ -82,8 +83,8 @@ require __DIR__ . '/../../includes/header.php';
     <div class="col-md-6 mb-3"><label class="form-label">First name</label><input class="form-control" name="first_name" value="<?= e($t['first_name']) ?>" maxlength="50" required></div>
     <div class="col-md-6 mb-3"><label class="form-label">Last name</label><input class="form-control" name="last_name" value="<?= e($t['last_name']) ?>" maxlength="50" required></div>
     <div class="col-md-6 mb-3"><label class="form-label">Email</label><input type="email" class="form-control" name="email" value="<?= e($t['email']) ?>" required></div>
-    <div class="col-md-6 mb-3"><label class="form-label">Phone</label><input class="form-control" name="phone" value="<?= e($t['phone']) ?>" maxlength="20"></div>
-    <div class="col-12 mb-3"><label class="form-label">Subject specialty</label><input class="form-control" name="specialty" value="<?= e($t['specialty']) ?>" maxlength="100"></div>
+    <div class="col-md-6 mb-3"><label class="form-label">Phone</label><input class="form-control" name="phone" value="<?= e($t['phone']) ?>" maxlength="25"></div>
+    <div class="col-12 mb-3"><label class="form-label">Subject specialty</label><input class="form-control" name="specialty" value="<?= e($t['specialty']) ?>" maxlength="100" required></div>
   </div>
   <hr><h2 class="h6">Login account <small class="text-muted">(optional — lets the teacher mark attendance &amp; enter grades)</small></h2>
   <div class="row">
