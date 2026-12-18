@@ -1,0 +1,7 @@
+.git
+.gitignore
+*.docx
+*.pdf
+*.md
+*.zip
+config/db.local.php
