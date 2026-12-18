@@ -1,4 +1,4 @@
-# School Management System (MVP)
+# School Management System
 
 PHP 8+ · PDO/MySQL · Bootstrap 5 — built from the *Project Outline & System Flow* document.
 
