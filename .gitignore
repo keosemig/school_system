@@ -1,6 +1,11 @@
 # Local/production DB credentials override (never commit real passwords)
 config/db.local.php
 
+# Project documents & slides (keep local only)
+*.docx
+*.pdf
+UserFlow.md
+
 # OS & editor files
 .DS_Store
 Thumbs.db
